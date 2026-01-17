@@ -1,0 +1,53 @@
+import com.binance.connector.client.impl.SpotClientImpl;
+import com.binance.connector.client.exceptions.BinanceConnectorException;
+import java.util.LinkedHashMap;
+
+public class SimpleBinanceBot {
+
+    private final SpotClientImpl client;
+
+    public SimpleBinanceBot(String apiKey, String secretKey) {
+        client = new SpotClientImpl(apiKey, secretKey);
+    }
+
+    public void printBalances() {
+        try {
+            LinkedHashMap<String, Object> result = client.createWallet().account("");
+            System.out.println("Balances: " + result);
+        } catch (BinanceConnectorException e) {
+            System.err.println("Error fetching balances");
+            e.printStackTrace();
+        }
+    }
+
+    public void placeOrder(String symbol, String side, String type, String quantity) {
+        try {
+            LinkedHashMap<String, Object> orderParams = new LinkedHashMap<>();
+            orderParams.put("symbol", symbol);
+            orderParams.put("side", side); // BUY or SELL
+            orderParams.put("type", type); // MARKET or LIMIT
+            orderParams.put("quantity", quantity);
+
+            LinkedHashMap<String, Object> result = client.createTrade().newOrder(orderParams);
+            System.out.println("Order response: " + result);
+        } catch (BinanceConnectorException e) {
+            System.err.println("Error placing order");
+            e.printStackTrace();
+        }
+    }
+
+    public static void main(String[] args) {
+        String apiKey = System.getenv("BINANCE_API_KEY");
+        String secretKey = System.getenv("BINANCE_API_SECRET");
+
+        SimpleBinanceBot bot = new SimpleBinanceBot(apiKey, secretKey);
+
+        bot.printBalances();
+
+        // Example: Buy 0.001 BTC at market
+        bot.placeOrder("BTCUSDT", "BUY", "MARKET", "0.001");
+
+        // Example: Sell 0.001 BTC at market
+        bot.placeOrder("BTCUSDT", "SELL", "MARKET", "0.001");
+    }
+}
